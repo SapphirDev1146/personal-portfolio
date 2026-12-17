@@ -52,17 +52,17 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
  </div></section>
 
 <section id="experience"><h2 class="reveal">Industry exposure (Davao Educational Trip)</h2>
- <?php if($d['visits']): ?><h3>Company visits</h3><div class="grid"><?php foreach($d['visits'] as $v): ?>
+ <?php if($d['visits']): ?><h3>Company Visits</h3><div class="visits-grid"><?php foreach($d['visits'] as $v): ?>
   <details class="card experience reveal"><summary><span class="tag"><?= e($v[1]) ?>, <?= e($v[2]) ?></span><br><strong><?= e($v[0]) ?></strong></summary>
   <?php if(!empty($v[6]) && $exists($v[6])): ?><img class="experience-image" src="<?= e($v[6]) ?>" loading="lazy" alt="<?= e($v[7] ?? $v[0]) ?>">
   <?php elseif(!empty($v[6])): ?><div class="experience-image experience-image-placeholder">Add <?= e($v[6]) ?></div><?php endif; ?>
-  <p><?= e($v[3]) ?></p><p><strong>Activities:</strong> <?= e($v[4]) ?></p><p><strong>Lesson:</strong> <?= e($v[5]) ?></p></details><?php endforeach; ?></div><?php endif; ?>
+  <div class="experience-copy"><p><?= e($v[3]) ?></p><p><strong>Activities:</strong> <?= e($v[4]) ?></p><p><strong>Lesson:</strong> <?= e($v[5]) ?></p></div></details><?php endforeach; ?></div><?php endif; ?>
  <h3>Tour video</h3><div class="video"><?php if($d['video']['embed']): ?><iframe src="<?= e($d['video']['embed']) ?>" title="<?= e($d['video']['title']) ?>" loading="lazy" allowfullscreen></iframe><?php else: ?><div class="ph">Video placeholder: add a YouTube or Vimeo embed URL in includes/data.php</div><?php endif; ?></div>
  <p><strong><?= e($d['video']['title']) ?></strong> — <?= e($d['video']['desc']) ?></p>
  <?php if($d['gallery']): ?><h3>Gallery Snaps</h3><div class="gallery"><?php foreach($d['gallery'] as $g): ?>
   <?php if($exists($g['src'])): ?><button class="shot" data-src="<?= e($g['src']) ?>" data-cap="<?= e($g['caption'].' — '.$g['place']) ?>" data-alt="<?= e($g['alt']) ?>"><img src="<?= e($g['src']) ?>" loading="lazy" width="400" height="300" alt="<?= e($g['alt']) ?>"><span><?= e($g['caption']) ?></span></button>
   <?php else: ?><div class="shot ph"><span><?= e($g['caption']) ?> (add <?= e($g['src']) ?>)</span></div><?php endif; ?><?php endforeach; ?></div><?php endif; ?>
- <?php if($d['journals']): ?><h3>Reflection journals</h3><?php foreach($d['journals'] as $j): ?>
+ <?php if($d['journals']): ?><h3>Reflection Journals</h3><?php foreach($d['journals'] as $j): ?>
   <details class="card journal"><summary><strong class="serif"><?= e($j[0]) ?></strong> <span class="muted"><?= e($j[1]) ?>, <?= e($j[2]) ?></span><br><?= e($j[3]) ?></summary>
   <div class="journal-content">
    <?php if(!empty($j[8]) && $exists($j[8])): ?><img class="journal-image" src="<?= e($j[8]) ?>" loading="lazy" alt="<?= e($j[9] ?? $j[0]) ?>">
