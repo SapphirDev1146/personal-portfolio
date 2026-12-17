@@ -10,14 +10,12 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
   <p class="role"><?= e($d['title']) ?></p>
   <p class="lead"><?= e($d['intro']) ?></p>
   <p class="meta"><?= e($d['location']) ?> — <?= e($d['academic']) ?></p>
-  <div class="actions"><a class="btn" href="#projects">View Projects</a>
-   <?php if($hasCv): ?><a class="btn ghost" href="<?= e($d['resume']) ?>" download>Download CV</a>
-   <?php else: ?><span class="btn ghost off" aria-disabled="true">CV coming soon</span><?php endif; ?>
-   <a class="btn ghost" href="#contact">Contact</a></div>
+  <div class="actions"><a class="btn btn-primary" href="#projects">View Projects</a>
+   <a class="btn btn-secondary" href="#contact">Contact</a></div>
  </div>
  <div class="hero-art">
   <?php if($exists($d['photo'])): ?><img src="<?= e($d['photo']) ?>" width="420" height="420" alt="Portrait of <?= e($d['name']) ?>">
-  <?php else: ?><svg viewBox="0 0 200 200" role="img" aria-label="Abstract network of connected nodes"><g stroke="#4169E1" stroke-width="1.5" fill="none"><path d="M40 50L100 100L160 40M100 100L50 160M100 100L165 150M40 50L50 160M160 40L165 150"/></g><g fill="#FFFFFF" stroke="#4169E1" stroke-width="2"><circle cx="40" cy="50" r="9"/><circle cx="160" cy="40" r="9"/><circle cx="100" cy="100" r="14"/><circle cx="50" cy="160" r="9"/><circle cx="165" cy="150" r="9"/></g></svg><?php endif; ?>
+  <?php else: ?><svg viewBox="0 0 200 200" role="img" aria-label="Abstract network of connected nodes"><g stroke="var(--accent)" stroke-width="1.5" fill="none"><path d="M40 50L100 100L160 40M100 100L50 160M100 100L165 150M40 50L50 160M160 40L165 150"/></g><g fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><circle cx="40" cy="50" r="9"/><circle cx="160" cy="40" r="9"/><circle cx="100" cy="100" r="14"/><circle cx="50" cy="160" r="9"/><circle cx="165" cy="150" r="9"/></g></svg><?php endif; ?>
  </div>
 </section>
 
@@ -33,7 +31,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
    <button class="btn ghost" data-open="<?= $i ?>">View case study</button></article>
  <?php endforeach; ?></div></section>
 
-<section id="about"><h2 class="reveal">A Sneak Peak About Me</h2>
+<section id="about"><h2 class="reveal">About Me</h2>
  <div class="grid bento">
   <div class="card wide reveal"><p class="serif"><?= e($d['about']) ?></p></div>
   <div class="card reveal"><h3>Education</h3><?php foreach($d['education'] as $ed): ?><p><strong><?= e($ed[0]) ?></strong><br><?= e($ed[1]) ?><br><?= e($ed[2]) ?></p><p class="muted"><?= e($ed[3]) ?></p><?php endforeach; ?></div>
@@ -59,7 +57,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
   <div class="experience-copy"><p><?= e($v[3]) ?></p><p><strong>Activities:</strong> <?= e($v[4]) ?></p><p><strong>Lesson:</strong> <?= e($v[5]) ?></p></div></details><?php endforeach; ?></div><?php endif; ?>
  <h3>Tour video</h3><div class="video"><?php if($d['video']['embed']): ?><iframe src="<?= e($d['video']['embed']) ?>" title="<?= e($d['video']['title']) ?>" loading="lazy" allowfullscreen></iframe><?php else: ?><div class="ph">Video placeholder: add a YouTube or Vimeo embed URL in includes/data.php</div><?php endif; ?></div>
  <p><strong><?= e($d['video']['title']) ?></strong> — <?= e($d['video']['desc']) ?></p>
- <?php if($d['gallery']): ?><h3>Gallery Snaps</h3><div class="gallery"><?php foreach($d['gallery'] as $g): ?>
+ <?php if($d['gallery']): ?><h3>Photo Gallery Archives</h3><div class="gallery"><?php foreach($d['gallery'] as $g): ?>
   <?php if($exists($g['src'])): ?><button class="shot" data-src="<?= e($g['src']) ?>" data-cap="<?= e($g['caption'].' — '.$g['place']) ?>" data-alt="<?= e($g['alt']) ?>"><img src="<?= e($g['src']) ?>" loading="lazy" width="400" height="300" alt="<?= e($g['alt']) ?>"><span><?= e($g['caption']) ?></span></button>
   <?php else: ?><div class="shot ph"><span><?= e($g['caption']) ?> (add <?= e($g['src']) ?>)</span></div><?php endif; ?><?php endforeach; ?></div><?php endif; ?>
  <?php if($d['journals']): ?><h3>Reflection Journals</h3><?php foreach($d['journals'] as $j): ?>
