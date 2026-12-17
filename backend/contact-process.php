@@ -1,0 +1,24 @@
+<?php
+// Contact form handler: validates, sanitizes, blocks header injection and basic spam.
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+ini_set('display_errors', '0');
+function out($ok, $msg, $code = 200){ http_response_code($code); echo json_encode(['ok'=>$ok,'message'=>$msg]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(false, 'Invalid request.', 405);
+$cfg = require __DIR__.'/config.php';
+if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) out(false, 'Session expired. Reload the page and try again.', 403);
+if (!empty($_POST['website'])) out(true, 'Thank you.');                          // honeypot
+if (time() - ($_SESSION['form_time'] ?? 0) < $cfg['min_seconds']) out(false, 'Please wait a moment and resubmit.', 429);
+if (time() - ($_SESSION['last_sent'] ?? 0) < 60) out(false, 'Please wait a minute before sending another message.', 429);
+$clean = fn($v) => trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string)$v)));  // single-line fields
+$name = $clean($_POST['name'] ?? ''); $email = trim((string)($_POST['email'] ?? ''));
+$subject = $clean($_POST['subject'] ?? ''); $message = trim(strip_tags((string)($_POST['message'] ?? '')));
+if ($name === '' || $subject === '' || $message === '') out(false, 'Please fill in every field.', 422);
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email)) out(false, 'Enter a valid email address.', 422);
+if (mb_strlen($message) > 3000 || mb_strlen($name) > 100) out(false, 'Your message or name is too long.', 422);
+$headers = "From: {$cfg['from']}\r\nReply-To: {$email}\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+$body = "Name: $name\nEmail: $email\n\n$message";
+$sent = @mail($cfg['to'], '[Portfolio] '.$subject, $body, $headers);
+if (!$sent) out(false, 'Your message could not be sent. Please email me directly instead.', 500);
+$_SESSION['last_sent'] = time();
+out(true, 'Message sent. Thank you!');
