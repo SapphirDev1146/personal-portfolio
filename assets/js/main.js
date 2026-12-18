@@ -1,6 +1,24 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+// Persistent color theme
+const themeToggle = $('#theme-toggle');
+const updateThemeToggle = () => {
+  if (!themeToggle) return;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  themeToggle.querySelector('span').textContent = isDark ? '☀' : '☾';
+  themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+};
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    try { localStorage.setItem('theme', nextTheme); } catch (error) {}
+    updateThemeToggle();
+  });
+  updateThemeToggle();
+}
+
 // Mobile nav
 const burger = $('.burger'), menu = $('#menu');
 burger.addEventListener('click', () => burger.setAttribute('aria-expanded', menu.classList.toggle('open')));
@@ -12,8 +30,27 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.hash === '#' + e.target.id));
 }), { rootMargin: '-45% 0px -50% 0px' });
 $$('main section').forEach(s => spy.observe(s));
-const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rev.unobserve(e.target); } }), { threshold: .1 });
-$$('.reveal').forEach(el => rev.observe(el));
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  $$('.reveal').forEach(el => {
+    const siblings = [...(el.parentElement?.children || [])].filter(s => s.classList.contains('reveal'));
+    el.style.transitionDelay = `${siblings.indexOf(el) * 60}ms`;
+  });
+  const rev = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      rev.unobserve(entry.target);
+    }
+  }), { threshold: .12 });
+  $$('.reveal').forEach(el => rev.observe(el));
+
+  $$('.card, .hero-art').forEach(tile => {
+    tile.addEventListener('pointermove', event => {
+      const rect = tile.getBoundingClientRect();
+      tile.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
+      tile.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
+    });
+  });
+}
 
 // Cursor glow (fine pointers only)
 if (matchMedia('(hover:hover) and (pointer:fine)').matches)
@@ -72,7 +109,7 @@ $$('[data-open]').forEach(b => b.addEventListener('click', () => {
     el('p', p.cat + ', ' + p.date, 'tag'), el('h3', p.title), el('p', p.role),
     el('h4', 'Problem'), el('p', p.problem), el('h4', 'Solution'), el('p', p.solution), el('h4', 'Technologies'), el('p', p.tech.join(', ')));
   [['github', 'GitHub repository'], ['demo', 'Live demo'], ['docs', 'Documentation']].forEach(([k, label]) => {
-    if (p[k]) { const a = el('a', label); a.href = p[k]; a.target = '_blank'; a.rel = 'noopener'; body.append(a, ' '); }
+    if (p[k]) { const a = el('a', label); if (k === 'demo') a.className = 'live-demo'; a.href = p[k]; a.target = '_blank'; a.rel = 'noopener'; body.append(a, ' '); }
   });
   modal.showModal();
 }));
@@ -87,7 +124,13 @@ form.addEventListener('submit', async e => {
   if (!form.checkValidity()) { msg.className = 'err'; msg.textContent = 'Please complete all required fields with a valid email.'; return; }
   msg.className = ''; msg.textContent = 'Sending…';
   try {
-    const r = await fetch(form.action, { method: 'POST', body: new FormData(form) }), j = await r.json();
-    msg.className = j.ok ? 'ok' : 'err'; msg.textContent = j.message; if (j.ok) form.reset();
-  } catch { msg.className = 'err'; msg.textContent = 'Could not reach the server. Check that Apache/PHP is running.'; }
+    const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+    const j = await r.json();
+    msg.className = j.ok ? 'ok' : 'err';
+    msg.textContent = j.message || (r.ok ? 'Message sent. Thank you!' : 'Your message could not be sent.');
+    if (j.ok) form.reset();
+  } catch {
+    msg.className = 'err';
+    msg.textContent = 'The server returned an invalid response. Check Apache/PHP and mail configuration.';
+  }
 });

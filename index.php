@@ -6,7 +6,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
 <section id="home" class="hero">
  <div class="hero-text">
   <p class="status"><span class="dot"></span><?= e($d['status']) ?></p>
-  <h1><span class="clip"><?= e($d['name']) ?></span></h1>
+  <h1><span class="hero-name"><?= e($d['name']) ?></span></h1>
   <p class="role"><?= e($d['title']) ?></p>
   <p class="lead"><?= e($d['intro']) ?></p>
   <p class="meta"><?= e($d['location']) ?> — <?= e($d['academic']) ?></p>
@@ -25,10 +25,10 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
  <div class="grid projects">
  <?php foreach($d['projects'] as $i=>$p): ?>
   <article class="card project reveal" data-cat="<?= e($p['cat']) ?>">
-   <div class="thumb"><?php if($exists($p['img'])): ?><img src="<?= e($p['img']) ?>" loading="lazy" width="640" height="360" alt="Screenshot of <?= e($p['title']) ?>"><?php else: ?><span>Screenshot placeholder</span><?php endif; ?></div>
+   <div class="thumb project-media"><?php if($exists($p['img'])): ?><img src="<?= e($p['img']) ?>" loading="lazy" width="640" height="360" alt="Screenshot of <?= e($p['title']) ?>"><?php else: ?><span>Screenshot placeholder</span><?php endif; ?></div>
    <p class="tag"><?= e($p['cat']) ?>, <?= e($p['date']) ?></p><h3><?= e($p['title']) ?></h3><p><?= e($p['problem']) ?></p>
    <ul class="badges"><?php foreach($p['tech'] as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
-   <button class="btn ghost" data-open="<?= $i ?>">View case study</button></article>
+   <button class="btn ghost text-link" data-open="<?= $i ?>">View case study <span class="text-link-arrow" aria-hidden="true">→</span></button></article>
  <?php endforeach; ?></div></section>
 
 <section id="about"><h2 class="reveal">About Me</h2>
@@ -55,7 +55,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
   <?php if(!empty($v[6]) && $exists($v[6])): ?><img class="experience-image" src="<?= e($v[6]) ?>" loading="lazy" alt="<?= e($v[7] ?? $v[0]) ?>">
   <?php elseif(!empty($v[6])): ?><div class="experience-image experience-image-placeholder">Add <?= e($v[6]) ?></div><?php endif; ?>
   <div class="experience-copy"><p><?= e($v[3]) ?></p><p><strong>Activities:</strong> <?= e($v[4]) ?></p><p><strong>Lesson:</strong> <?= e($v[5]) ?></p></div></details><?php endforeach; ?></div><?php endif; ?>
- <h3>Tour video</h3><div class="video"><?php if($d['video']['embed']): ?><iframe src="<?= e($d['video']['embed']) ?>" title="<?= e($d['video']['title']) ?>" loading="lazy" allowfullscreen></iframe><?php else: ?><div class="ph">Video placeholder: add a YouTube or Vimeo embed URL in includes/data.php</div><?php endif; ?></div>
+ <h3>Tour Video Recap</h3><div class="video"><?php if($d['video']['embed']): ?><iframe src="<?= e($d['video']['embed']) ?>" title="<?= e($d['video']['title']) ?>" loading="lazy" allowfullscreen></iframe><?php else: ?><div class="ph">Video placeholder: add a YouTube or Vimeo embed URL in includes/data.php</div><?php endif; ?></div>
  <p><strong><?= e($d['video']['title']) ?></strong> — <?= e($d['video']['desc']) ?></p>
  <?php if($d['gallery']): ?><h3>Photo Gallery Archives</h3><div class="gallery"><?php foreach($d['gallery'] as $g): ?>
   <?php if($exists($g['src'])): ?><button class="shot" data-src="<?= e($g['src']) ?>" data-cap="<?= e($g['caption'].' — '.$g['place']) ?>" data-alt="<?= e($g['alt']) ?>"><img src="<?= e($g['src']) ?>" loading="lazy" width="400" height="300" alt="<?= e($g['alt']) ?>"><span><?= e($g['caption']) ?></span></button>
@@ -77,7 +77,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
 <section id="resume"><h2 class="reveal">Resume</h2>
  <ol class="timeline"><?php foreach($d['timeline'] as $t): ?><li class="reveal"><span class="tag"><?= e($t[0]) ?>, <?= e($t[3]) ?></span><h4><?= e($t[1]) ?></h4><p><?= e($t[2]) ?>. <?= e($t[4]) ?></p></li><?php endforeach; ?></ol>
  <button class="btn print-resume" id="print-resume" type="button">Print / Save as PDF</button>
- <?php if($hasCv): ?><a class="btn" href="<?= e($d['resume']) ?>" download>Download CV</a> <a class="btn ghost" href="<?= e($d['resume']) ?>" target="_blank" rel="noopener">Preview PDF</a><?php else: ?><p class="muted">Add your PDF as <?= e($d['resume']) ?> to enable download.</p><?php endif; ?></section>
+ <?php if($hasCv): ?><a class="btn" href="<?= e($d['resume']) ?>" download>Download Resume</a> <a class="btn ghost" href="<?= e($d['resume']) ?>" target="_blank" rel="noopener">Preview PDF</a><?php else: ?><p class="muted">Add your PDF as <?= e($d['resume']) ?> to enable download.</p><?php endif; ?></section>
 
 <section id="contact"><h2 class="reveal">Wanna Cook Something? Contact Me!</h2>
  <div class="grid bento">

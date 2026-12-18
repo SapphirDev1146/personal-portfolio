@@ -16,9 +16,21 @@ $subject = $clean($_POST['subject'] ?? ''); $message = trim(strip_tags((string)(
 if ($name === '' || $subject === '' || $message === '') out(false, 'Please fill in every field.', 422);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email)) out(false, 'Enter a valid email address.', 422);
 if (mb_strlen($message) > 3000 || mb_strlen($name) > 100) out(false, 'Your message or name is too long.', 422);
-$headers = "From: {$cfg['from']}\r\nReply-To: {$email}\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+$headers = "From: {$cfg['from']}\r\nReply-To: {$email}\r\nTo: {$cfg['to']}\r\nSubject: [Portfolio] $subject\r\nContent-Type: text/plain; charset=UTF-8\r\n";
 $body = "Name: $name\nEmail: $email\n\n$message";
-$sent = @mail($cfg['to'], '[Portfolio] '.$subject, $body, $headers);
-if (!$sent) out(false, 'Your message could not be sent. Please email me directly instead.', 500);
+$mime = $headers."\r\n".$body;
+$sendmail = 'C:\\xampp\\sendmail\\sendmail.exe';
+$process = @proc_open($sendmail.' -t -i', [['pipe','r'],['pipe','w'],['pipe','w']], $pipes);
+if (!is_resource($process)) out(false, 'Mail service unavailable. Please email me directly instead.', 500);
+fwrite($pipes[0], $mime);
+fclose($pipes[0]);
+$sendOutput = stream_get_contents($pipes[1]);
+$sendError = stream_get_contents($pipes[2]);
+fclose($pipes[1]);
+fclose($pipes[2]);
+$sendStatus = proc_close($process);
+if ($sendStatus !== 0 || preg_match('/(error|invalid|rejected|not accepted)/i', $sendOutput.$sendError)) {
+  out(false, 'Your message could not be sent. Please email me directly instead.', 500);
+}
 $_SESSION['last_sent'] = time();
 out(true, 'Message sent. Thank you!');
