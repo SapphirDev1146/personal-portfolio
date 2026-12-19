@@ -81,7 +81,7 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
 
 <section id="contact"><h2 class="reveal">Wanna Cook Something? Contact Me!</h2>
  <div class="grid bento">
-  <form id="contact-form" class="card wide" action="backend/contact-process.php" method="post" novalidate>
+  <form id="contact-form" class="card wide" action="<?= (($_SERVER['HTTP_HOST'] ?? '') === 'localhost' || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:')) ? 'backend/contact-process.php' : '/api/contact.php' ?>" method="post" novalidate>
    <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
    <div class="hp" aria-hidden="true"><label>Leave blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
    <label>Full name <input name="name" required maxlength="100" autocomplete="name"></label>

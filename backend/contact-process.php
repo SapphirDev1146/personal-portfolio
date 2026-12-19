@@ -1,10 +1,26 @@
 <?php
 // Contact form handler: validates, sanitizes, blocks header injection and basic spam.
+ini_set('session.use_strict_mode', '1');
+$secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+session_set_cookie_params(['httponly'=>true,'secure'=>$secureCookie,'samesite'=>'Lax']);
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
 function out($ok, $msg, $code = 200){ http_response_code($code); echo json_encode(['ok'=>$ok,'message'=>$msg]); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(false, 'Invalid request.', 405);
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$host = $_SERVER['HTTP_HOST'] ?? '';
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+if ($origin !== '') {
+  $originHost = parse_url($origin, PHP_URL_HOST);
+  $originPort = parse_url($origin, PHP_URL_PORT);
+  $hostName = parse_url($scheme.'://'.$host, PHP_URL_HOST);
+  $hostPort = parse_url($scheme.'://'.$host, PHP_URL_PORT);
+  if (strcasecmp((string)$originHost, (string)$hostName) !== 0 || $originPort !== $hostPort) {
+    out(false, 'Invalid request origin.', 403);
+  }
+}
 $cfg = require __DIR__.'/config.php';
 if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) out(false, 'Session expired. Reload the page and try again.', 403);
 if (!empty($_POST['website'])) out(true, 'Thank you.');                          // honeypot

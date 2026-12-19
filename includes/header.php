@@ -1,8 +1,20 @@
 <?php
 $d = require __DIR__.'/data.php';
 function e($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('session.use_strict_mode', '1');
+$secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+session_set_cookie_params(['httponly'=>true,'secure'=>$secureCookie,'samesite'=>'Lax']);
 session_start();
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+setcookie('portfolio_csrf', $_SESSION['csrf'], [
+  'expires' => 0,
+  'path' => '/',
+  'secure' => $secureCookie,
+  'httponly' => true,
+  'samesite' => 'Lax',
+]);
 $_SESSION['form_time'] = time();
 $hasCv = is_file(__DIR__.'/../'.$d['resume']);
 ?><!DOCTYPE html>
