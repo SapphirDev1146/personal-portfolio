@@ -6,8 +6,11 @@
   },
   "routes": [
     { "handle": "filesystem" },
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/(.*)", "dest": "/index.php" }
+    { "src": "/includes/(.*)", "dest": "/api/_block.php" },
+    { "src": "/backend/(.*)", "dest": "/api/_block.php" },
+    { "src": "/api/contact.php", "dest": "/api/contact.php" },
+    { "src": "/", "dest": "/api/index.php" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
   ],
   "headers": [
     {

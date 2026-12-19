@@ -1,6 +1,8 @@
-<?php require __DIR__.'/includes/header.php';
+<?php
+$root = dirname(__DIR__);
+require $root.'/includes/header.php';
 $cats = array_values(array_unique(array_column($d['projects'],'cat')));
-$exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
+$exists = fn($p) => $p && is_file($root.'/'.$p);
 ?>
 <main id="main">
 <section id="home" class="hero">
@@ -77,11 +79,11 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
 <section id="resume"><h2 class="reveal">Resume</h2>
  <ol class="timeline"><?php foreach($d['timeline'] as $t): ?><li class="reveal"><span class="tag"><?= e($t[0]) ?>, <?= e($t[3]) ?></span><h4><?= e($t[1]) ?></h4><p><?= e($t[2]) ?>. <?= e($t[4]) ?></p></li><?php endforeach; ?></ol>
  <button class="btn print-resume" id="print-resume" type="button">Print / Save as PDF</button>
- <?php if($hasCv): ?><a class="btn" href="<?= e($d['resume']) ?>" download>Download Resume</a> <a class="btn ghost" href="<?= e($d['resume']) ?>" target="_blank" rel="noopener">Preview PDF</a><?php else: ?><p class="muted">Add your PDF as <?= e($d['resume']) ?> to enable download.</p><?php endif; ?></section>
+ <?php if($hasCv): ?><a class="btn" href="<?= e($d['resume']) ?>" download>Download Resume</a> <a class="btn ghost" href="<?= e($d['resume']) ?>" target="_blank" rel="noopener">Preview PDF</a><?php else: ?><p class="muted">Add your PDF as <?= e($d['resume']) ?> to empty download.</p><?php endif; ?></section>
 
 <section id="contact"><h2 class="reveal">Wanna Cook Something? Contact Me!</h2>
  <div class="grid bento">
-  <form id="contact-form" class="card wide" action="<?= (($_SERVER['HTTP_HOST'] ?? '') === 'localhost' || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:')) ? 'backend/contact-process.php' : '/api/contact.php' ?>" method="post" novalidate>
+  <form id="contact-form" class="card wide" action="/api/contact.php" method="post" novalidate>
    <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
    <div class="hp" aria-hidden="true"><label>Leave blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
    <label>Full name <input name="name" required maxlength="100" autocomplete="name"></label>
@@ -96,4 +98,4 @@ $exists = fn($p) => $p && is_file(__DIR__.'/'.$p);
    <p class="status"><span class="dot"></span><?= e($d['status']) ?></p></div>
  </div></section>
 </main>
-<?php require __DIR__.'/includes/footer.php'; ?>
+<?php require $root.'/includes/footer.php'; ?>
